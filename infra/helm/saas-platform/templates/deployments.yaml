@@ -1,0 +1,53 @@
+{{- range $key, $service := .Values.services }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $service.name }}
+  labels:
+    app.kubernetes.io/name: {{ $service.name }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+spec:
+  replicas: {{ $service.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $service.name }}
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ $service.name }}
+        app.kubernetes.io/instance: {{ $.Release.Name }}
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: {{ $service.name }}
+          image: {{ printf "%s:%s" $service.image $.Values.global.imageTag | quote }}
+          imagePullPolicy: {{ $.Values.global.imagePullPolicy }}
+          ports:
+            - containerPort: {{ $service.port }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "saas-platform.fullname" $ }}-config
+            - secretRef:
+                name: {{ include "saas-platform.fullname" $ }}-secrets
+          readinessProbe:
+            httpGet:
+              path: {{ $service.healthPath }}
+              port: {{ $service.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: {{ $service.healthPath }}
+              port: {{ $service.port }}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: {{ $.Values.resources.requests.cpu }}
+              memory: {{ $.Values.resources.requests.memory }}
+            limits:
+              cpu: {{ $.Values.resources.limits.cpu }}
+              memory: {{ $.Values.resources.limits.memory }}
+---
+{{- end }}

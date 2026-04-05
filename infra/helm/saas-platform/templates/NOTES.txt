@@ -1,0 +1,4 @@
+1. Build and load images into your cluster runtime.
+2. Override secret values for the target environment.
+3. Install with: `helm install saas-platform infra/helm/saas-platform`.
+4. Access the gateway service after exposing the NodePort or port-forwarding it.

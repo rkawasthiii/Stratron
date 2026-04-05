@@ -1,0 +1,68 @@
+global:
+  imageTag: latest
+  imagePullPolicy: IfNotPresent
+  appDomain: localhost
+
+secrets:
+  databaseUrl: postgresql://saas_user:saas_password@host.docker.internal:5432/saas_main
+  redisUrl: redis://:redis_password@host.docker.internal:6379
+  redisPassword: redis_password
+  kafkaBrokers: kafka:29092
+  jwtSecret: change-this-to-a-256-bit-secret-in-production
+  jwtRefreshSecret: another-super-secret-refresh-key-32-chars
+
+config:
+  nodeEnv: production
+  jwtExpiry: 15m
+  jwtRefreshExpiry: 7d
+
+services:
+  gateway:
+    name: gateway
+    image: saas/gateway
+    port: 3000
+    replicaCount: 2
+    serviceType: NodePort
+    healthPath: /health
+  auth:
+    name: auth-svc
+    image: saas/auth-svc
+    port: 3001
+    replicaCount: 2
+    serviceType: ClusterIP
+    healthPath: /health
+  tenants:
+    name: tenant-svc
+    image: saas/tenant-svc
+    port: 3002
+    replicaCount: 2
+    serviceType: ClusterIP
+    healthPath: /health
+  users:
+    name: user-svc
+    image: saas/user-svc
+    port: 3003
+    replicaCount: 2
+    serviceType: ClusterIP
+    healthPath: /health
+  notifications:
+    name: notification-svc
+    image: saas/notification-svc
+    port: 3005
+    replicaCount: 1
+    serviceType: ClusterIP
+    healthPath: /health
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+kafka:
+  name: kafka
+  image: confluentinc/cp-kafka:7.6.0
+  zookeeperImage: confluentinc/cp-zookeeper:7.6.0
+  servicePort: 29092

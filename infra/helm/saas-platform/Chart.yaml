@@ -1,0 +1,6 @@
+apiVersion: v2
+name: saas-platform
+description: Helm chart for the multi-tenant SaaS platform
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
